@@ -149,6 +149,8 @@ api_port = 9880
 def get_device_dtype_sm(idx: int) -> tuple[torch.device, torch.dtype, float, float]:
     cpu = torch.device("cpu")
     cuda = torch.device(f"cuda:{idx}")
+    if torch.backends.mps.is_available():
+        return torch.device("mps"), torch.float32, 10.0, 16.0
     if not torch.cuda.is_available():
         return cpu, torch.float32, 0.0, 0.0
     device_idx = idx
@@ -171,28 +173,41 @@ def get_device_dtype_sm(idx: int) -> tuple[torch.device, torch.dtype, float, flo
 IS_GPU = True
 GPU_INFOS: list[str] = []
 GPU_INDEX: set[int] = set()
-GPU_COUNT = torch.cuda.device_count()
 CPU_INFO: str = "0\tCPU " + i18n("CPU训练,较慢")
 tmp: list[tuple[torch.device, torch.dtype, float, float]] = []
 memset: set[float] = set()
 
-for i in range(max(GPU_COUNT, 1)):
-    tmp.append(get_device_dtype_sm(i))
+if torch.backends.mps.is_available():
+    # Apple Silicon Support
+    tmp.append((torch.device("mps"), torch.float32, 10.0, 16.0))
+    GPU_INFOS.append("0\tApple M-Series GPU")
+    GPU_INDEX.add(0)
+    infer_device = torch.device("mps")
+    is_half = False # MPS usually prefers float32 for stability in this repo
+elif torch.cuda.is_available():
+    GPU_COUNT = torch.cuda.device_count()
+    for i in range(max(GPU_COUNT, 1)):
+        tmp.append(get_device_dtype_sm(i))
+    
+    for j in tmp:
+        device = j[0]
+        memset.add(j[3])
+        if device.type != "cpu":
+            GPU_INFOS.append(f"{device.index}\t{torch.cuda.get_device_name(device.index)}")
+            GPU_INDEX.add(device.index)
+    infer_device = max(tmp, key=lambda x: (x[2], x[3]))[0]
+    is_half = any(dtype == torch.float16 for _, dtype, _, _ in tmp)
+else:
+    IS_GPU = False
+    GPU_INFOS.append(CPU_INFO)
+    GPU_INDEX.add(0)
+    infer_device = torch.device("cpu")
+    is_half = False
 
 for j in tmp:
     device = j[0]
     memset.add(j[3])
-    if device.type != "cpu":
-        GPU_INFOS.append(f"{device.index}\t{torch.cuda.get_device_name(device.index)}")
-        GPU_INDEX.add(device.index)
 
-if not GPU_INFOS:
-    IS_GPU = False
-    GPU_INFOS.append(CPU_INFO)
-    GPU_INDEX.add(0)
-
-infer_device = max(tmp, key=lambda x: (x[2], x[3]))[0]
-is_half = any(dtype == torch.float16 for _, dtype, _, _ in tmp)
 
 
 class Config:

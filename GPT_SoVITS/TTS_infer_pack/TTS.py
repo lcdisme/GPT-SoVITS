@@ -47,6 +47,11 @@ def resample(audio_tensor, sr0, sr1, device):
     return resample_transform_dict[key](audio_tensor)
 
 
+def clean_all_caches():
+    global resample_transform_dict
+    resample_transform_dict.clear()
+
+
 language = os.environ.get("language", "Auto")
 language = sys.argv[-1] if sys.argv[-1] in scan_language_list() else language
 i18n = I18nAuto(language=language)
@@ -443,6 +448,22 @@ class TTS:
             "overlapped_len": None,
         }
 
+        self.prompt_cache: dict = {
+            "ref_audio_path": None,
+            "prompt_semantic": None,
+            "refer_spec": [],
+            "prompt_text": None,
+            "prompt_lang": None,
+            "phones": None,
+            "bert_features": None,
+            "norm_text": None,
+            "aux_ref_audio_paths": [],
+        }
+
+        self.stop_flag: bool = False
+
+
+
         self._init_models()
 
         self.text_preprocessor: TextPreprocessor = TextPreprocessor(
@@ -463,6 +484,47 @@ class TTS:
 
         self.stop_flag: bool = False
         self.precision: torch.dtype = torch.float16 if self.configs.is_half else torch.float32
+        
+        self._init_models()
+        
+        self.text_preprocessor: TextPreprocessor = TextPreprocessor(
+            self.bert_model, self.bert_tokenizer, self.configs.device
+        )
+
+    def release_memory(self):
+        print("Releasing TTS model memory...")
+        if self.t2s_model is not None:
+            del self.t2s_model
+            self.t2s_model = None
+        if self.vits_model is not None:
+            del self.vits_model
+            self.vits_model = None
+        if self.bert_model is not None:
+            del self.bert_model
+            self.bert_model = None
+        if self.cnhuhbert_model is not None:
+            del self.cnhuhbert_model
+            self.cnhuhbert_model = None
+        if self.bert_tokenizer is not None:
+            del self.bert_tokenizer
+            self.bert_tokenizer = None
+        if self.vocoder is not None:
+            del self.vocoder
+            self.vocoder = None
+        
+        if hasattr(self, "text_preprocessor") and self.text_preprocessor is not None:
+            del self.text_preprocessor
+            self.text_preprocessor = None
+        
+        self.prompt_cache.clear()
+        clean_all_caches()
+        
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        if torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+        
+        gc.collect()
 
     def _init_models(
         self,
@@ -1174,6 +1236,7 @@ class TTS:
                 yield 16000, np.zeros(int(16000), dtype=np.int16)
                 return
 
+            original_data = data  # Preserve original data for subtitle mapping
             batch_index_list: list = None
             data, batch_index_list = self.to_batch(
                 data,
@@ -1186,6 +1249,11 @@ class TTS:
             )
         else:
             print(f"############ {i18n('切分文本')} ############")
+            # ... (streaming mode logic omitted) ...
+ 
+        # ... (inference loop) ...
+
+
             texts = self.text_preprocessor.pre_seg_text(text, text_lang, text_split_method)
             data = []
             for i in range(len(texts)):
@@ -1503,7 +1571,11 @@ class TTS:
                 if len(audio) == 0:
                     yield output_sr, np.zeros(int(output_sr), dtype=np.int16)
                     return
-                yield self.audio_postprocess(
+                
+                # Check if subtitle info is requested
+                return_subtitle_info = inputs.get("return_subtitle_info", False)
+                
+                post_process_result = self.audio_postprocess(
                     audio,
                     output_sr,
                     batch_index_list,
@@ -1511,7 +1583,34 @@ class TTS:
                     split_bucket,
                     fragment_interval,
                     super_sampling if self.configs.use_vocoder and self.configs.version == "v3" else False,
+                    return_durations=return_subtitle_info
                 )
+                
+                if return_subtitle_info:
+                    sr, final_audio, durations = post_process_result
+                    # Map texts to durations
+                    # Use original_data preserved before batching
+                    
+                    subtitle_info = []
+                    current_time = 0.0
+                    
+                    # Ensure alignment (len(durations) should equal len(original_data))
+                    for i, duration_sec in enumerate(durations):
+                        # duration_sec is already in seconds from audio_postprocess
+                        start_time = current_time
+                        end_time = current_time + duration_sec
+                        # original_data might be None if streaming/fragment mode, but here we cover non-streaming
+                        text = original_data[i].get("text", "") if original_data else ""
+                        subtitle_info.append({
+                            "start_time": start_time,
+                            "end_time": end_time,
+                            "text": text
+                        })
+                        current_time = end_time
+                    
+                    yield sr, final_audio, subtitle_info
+                else:
+                    yield post_process_result
 
         except Exception as e:
             traceback.print_exc()
@@ -1547,7 +1646,8 @@ class TTS:
         split_bucket: bool = True,
         fragment_interval: float = 0.3,
         super_sampling: bool = False,
-    ) -> Tuple[int, np.ndarray]:
+        return_durations: bool = False,
+    ) -> Tuple[int, np.ndarray, Union[None, List[float]]]:
         if fragment_interval>0:
             zero_wav = torch.zeros(
                 int(self.configs.sampling_rate * fragment_interval), dtype=self.precision, device=self.configs.device
@@ -1566,6 +1666,11 @@ class TTS:
         else:
             # audio = [item for batch in audio for item in batch]
             audio = sum(audio, [])
+        
+        # Calculate durations if requested (before concatenation)
+        durations = None
+        if return_durations:
+            durations = [float(chunk.shape[0]) / sr for chunk in audio]
 
         audio = torch.cat(audio, dim=0)
 
@@ -1595,6 +1700,9 @@ class TTS:
         #         audio = speed_change(audio, speed=speed_factor, sr=int(sr))
         # except Exception as e:
         #     print(f"Failed to change speed of audio: \n{e}")
+
+        if return_durations:
+            return sr, audio, durations
 
         return sr, audio
 

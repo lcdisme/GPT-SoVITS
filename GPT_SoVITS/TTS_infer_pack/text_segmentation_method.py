@@ -38,6 +38,7 @@ splits = {
     "：",
     "—",
     "…",
+    "；",
 }
 
 
@@ -162,7 +163,7 @@ def cut4(inp):
 @register_method("cut5")
 def cut5(inp):
     inp = inp.strip("\n")
-    punds = {",", ".", ";", "?", "!", "、", "，", "。", "？", "！", ";", "：", "…"}
+    punds = {",", ".", ";", "?", "!", "、", "，", "。", "？", "！", ";", "：", "…", "；"}
     mergeitems = []
     items = []
 
@@ -183,7 +184,44 @@ def cut5(inp):
     opt = [item for item in mergeitems if not set(item).issubset(punds)]
     return "\n".join(opt)
 
+@register_method("cut6")
+def cut6(inp):
+    """
+    Split only by sentence endings (periods, questions, exclamations, etc.), 
+    keeping commas in the same segment.
+    """
+    inp = inp.strip("\n")
+    # Only keep sentence terminators. 
+    # Rare punctuation or commas will be kept in the sentence and handled by the TTS model model naturally.
+    punds = {".", "?", "!", "。", "？", "！", "…"}
+    mergeitems = []
+    items = []
+
+    for i, char in enumerate(inp):
+        if char in punds:
+            # Check for decimal point: if it is a dot surrounded by digits, treat as a normal char (do not split)
+            if char == "." and i > 0 and i < len(inp) - 1 and inp[i - 1].isdigit() and inp[i + 1].isdigit():
+                items.append(char)
+            else:
+                items.append(char)
+                mergeitems.append("".join(items))
+                items = []
+        else:
+            items.append(char)
+
+    if items:
+        mergeitems.append("".join(items))
+
+    opt = [item for item in mergeitems if not set(item).issubset(punds)]
+    return "\n".join(opt)
+
 
 if __name__ == "__main__":
     method = get_method("cut5")
     print(method("你好，我是小明。你好，我是小红。你好，我是小刚。你好，我是小张。"))
+    
+    print("-" * 20)
+    
+    method6 = get_method("cut6")
+    print(method6("你好，我是小明。你好，我是小红。你好，我是小刚。你好，我是小张。"))
+    print(method6("Wait, did it work? I hope so!"))

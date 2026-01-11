@@ -7,6 +7,7 @@ sys.path.insert(0, now_dir)
 import warnings
 
 warnings.filterwarnings("ignore")
+os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
 import json
 import platform
 import shutil

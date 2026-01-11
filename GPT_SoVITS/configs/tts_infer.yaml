@@ -1,11 +1,11 @@
 custom:
   bert_base_path: GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
   cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base
-  device: cuda
-  is_half: true
-  t2s_weights_path: GPT_SoVITS/pretrained_models/gsv-v2final-pretrained/s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt
-  version: v2
-  vits_weights_path: GPT_SoVITS/pretrained_models/gsv-v2final-pretrained/s2G2333k.pth
+  device: mps
+  is_half: false
+  t2s_weights_path: /Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_weights_v2Pro/my_voice_v2-e15.ckpt
+  version: v2Pro
+  vits_weights_path: /Users/lichengdou/PycharmProjects/pythonProject/tts/SoVITS_weights_v2Pro/my_voice_v2_e8_s600.pth
 v1:
   bert_base_path: GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
   cnhuhbert_base_path: GPT_SoVITS/pretrained_models/chinese-hubert-base

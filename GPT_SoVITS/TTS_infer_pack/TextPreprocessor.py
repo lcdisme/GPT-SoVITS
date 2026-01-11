@@ -68,6 +68,7 @@ class TextPreprocessor:
                 continue
             res = {
                 "phones": phones,
+                "text": text,
                 "bert_features": bert_features,
                 "norm_text": norm_text,
             }
