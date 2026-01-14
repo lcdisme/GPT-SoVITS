@@ -44,6 +44,7 @@ def parse_args():
     
     # Memory
     parser.add_argument("--no_release_memory", action="store_true", help="Disable auto memory release (faster for repeated usage in same process)")
+    parser.add_argument("--fast", action="store_true", help="Enable fast mode (parallel execution, higher memory usage)")
     
     return parser.parse_args()
 
@@ -63,7 +64,8 @@ def main():
             "t2s_weights_path": args.gpt_path,
             "vits_weights_path": args.sovits_path,
             "cnhuhbert_base_path": "GPT_SoVITS/pretrained_models/chinese-hubert-base",
-            "bert_base_path": "GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large"
+            "bert_base_path": "GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large",
+            "lazy_load": not args.fast  # Default to lazy load (Low Mem) unless --fast is specified
         }
     }
     
@@ -101,7 +103,12 @@ def main():
     print(f"Generating audio to {args.output}...")
     generator = None
     try:
-        generator = tts_engine.run(inputs)
+        if not args.fast:
+            print(f"Running in Low Memory Mode (Serial Execution)...")
+            generator = tts_engine.run_pipeline_serial(inputs)
+        else:
+            print(f"Running in Fast Mode (Standard Execution)...")
+            generator = tts_engine.run(inputs)
         
         # Unpack result (expecting triple if return_subtitle_info is True)
         sr, audio_data, subtitle_info = next(generator)

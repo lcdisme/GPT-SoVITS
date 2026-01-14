@@ -1,0 +1,227 @@
+Executing: /Users/lichengdou/opt/anaconda3/envs/tts/bin/python /Users/lichengdou/PycharmProjects/pythonProject/tts/local_inference.py --text “
+1. 认知革命：虚构故事带来的大规模协作（The Power of Gossip and Myth）
+在生物学上，智人的脑容量并没有比尼安德特人有压倒性优势，但智人完成了一次“软件升级”，即认知革命。赫拉利提出了一个核心模型：人类生活在“双重现实”中。一重是客观现实（如河流、狮子、岩石），另一重则是“想象的现实”。
+什么是想象的现实？国家、法律、人权、金钱，甚至有限公司。赫拉利举了一个极其精彩的例子——标致汽车（Peugeot）。如果所有的标致车都被销毁，工厂倒闭，工人离职，标致公司依然存在，因为它是一个法律上的虚构概念。这种“讲故事”的能力极其关键，因为它让陌生人之间能够产生信任。尼安德特人的协作上限是150人（邓巴数），而智人只要相信同一个神、同一种主义或同一种货币，就能让成千上万的人为了一个目标协作。这就是智人征服世界的终极武器：我们通过虚构故事，实现了跨越血缘的大规模协作。这不由得让我们联想到《自私的基因》中提到的模因（Meme）理论，人类文明的进步本质上是文化基因的指数级复制。
+ --output output_subprocess.wav --lang zh --split_method cut6 --output_srt output_subprocess.srt
+--------------------------------------------------
+❌ Execution failed!
+STDERR: 
+  0%|          | 0/12 [00:00<?, ?it/s]huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+
+  8%|▊         | 1/12 [00:02<00:32,  2.99s/it]
+ 17%|█▋        | 2/12 [00:03<00:17,  1.78s/it]
+ 25%|██▌       | 3/12 [00:04<00:09,  1.11s/it]
+ 33%|███▎      | 4/12 [00:04<00:06,  1.26it/s]
+ 42%|████▏     | 5/12 [00:04<00:04,  1.60it/s]
+ 50%|█████     | 6/12 [00:05<00:02,  2.15it/s]
+ 58%|█████▊    | 7/12 [00:05<00:02,  2.40it/s]
+ 67%|██████▋   | 8/12 [00:05<00:01,  2.60it/s]
+ 75%|███████▌  | 9/12 [00:06<00:01,  2.57it/s]
+ 83%|████████▎ | 10/12 [00:06<00:00,  2.08it/s]
+ 92%|█████████▏| 11/12 [00:07<00:00,  2.18it/s]
+100%|██████████| 12/12 [00:07<00:00,  1.86it/s]
+100%|██████████| 12/12 [00:07<00:00,  1.52it/s]
+
+  0%|          | 0/1500 [00:00<?, ?it/s]
+  0%|          | 1/1500 [00:00<07:18,  3.42it/s]
+  0%|          | 2/1500 [00:00<04:53,  5.10it/s]
+  0%|          | 4/1500 [00:00<02:57,  8.41it/s]
+  0%|          | 6/1500 [00:00<02:22, 10.50it/s]
+  1%|          | 8/1500 [00:00<02:07, 11.73it/s]
+  1%|          | 10/1500 [00:00<01:56, 12.81it/s]
+  1%|          | 12/1500 [00:01<02:00, 12.31it/s]
+  1%|          | 14/1500 [00:01<01:54, 12.93it/s]
+  1%|          | 16/1500 [00:01<01:53, 13.08it/s]
+  1%|          | 18/1500 [00:01<01:50, 13.39it/s]
+  1%|▏         | 20/1500 [00:01<01:48, 13.69it/s]
+  1%|▏         | 22/1500 [00:01<01:46, 13.90it/s]
+  2%|▏         | 24/1500 [00:02<02:00, 12.25it/s]
+  2%|▏         | 26/1500 [00:02<01:59, 12.36it/s]
+  2%|▏         | 28/1500 [00:02<01:58, 12.43it/s]
+  2%|▏         | 30/1500 [00:02<02:00, 12.22it/s]
+  2%|▏         | 32/1500 [00:02<01:59, 12.28it/s]
+  2%|▏         | 34/1500 [00:02<01:55, 12.69it/s]
+  2%|▏         | 36/1500 [00:03<01:53, 12.90it/s]
+  3%|▎         | 38/1500 [00:03<01:53, 12.88it/s]
+  3%|▎         | 40/1500 [00:03<01:57, 12.42it/s]
+  3%|▎         | 42/1500 [00:03<02:00, 12.12it/s]
+  3%|▎         | 44/1500 [00:03<01:58, 12.24it/s]
+  3%|▎         | 46/1500 [00:03<01:56, 12.53it/s]
+  3%|▎         | 48/1500 [00:03<01:55, 12.62it/s]
+  3%|▎         | 50/1500 [00:04<01:50, 13.08it/s]
+  3%|▎         | 52/1500 [00:04<01:55, 12.54it/s]
+  4%|▎         | 54/1500 [00:04<01:53, 12.79it/s]
+  4%|▎         | 56/1500 [00:04<01:51, 12.94it/s]
+  4%|▍         | 58/1500 [00:04<01:53, 12.68it/s]
+  4%|▍         | 58/1500 [00:04<02:00, 11.99it/s]
+
+  0%|          | 0/1500 [00:00<?, ?it/s]
+  0%|          | 1/1500 [00:00<05:33,  4.50it/s]
+  0%|          | 4/1500 [00:00<01:46, 14.06it/s]
+  0%|          | 7/1500 [00:00<01:17, 19.34it/s]
+  1%|          | 10/1500 [00:00<01:07, 22.03it/s]
+  1%|          | 13/1500 [00:00<01:01, 24.14it/s]
+  1%|          | 16/1500 [00:00<00:57, 25.72it/s]
+  1%|▏         | 19/1500 [00:00<00:57, 25.95it/s]
+  1%|▏         | 22/1500 [00:00<00:55, 26.78it/s]
+  2%|▏         | 25/1500 [00:01<00:53, 27.35it/s]
+  2%|▏         | 28/1500 [00:01<00:54, 27.14it/s]
+  2%|▏         | 31/1500 [00:01<00:52, 27.94it/s]
+  2%|▏         | 34/1500 [00:01<00:53, 27.43it/s]
+  3%|▎         | 38/1500 [00:01<00:50, 28.86it/s]
+  3%|▎         | 41/1500 [00:01<00:54, 26.56it/s]
+  3%|▎         | 44/1500 [00:01<00:57, 25.19it/s]
+  3%|▎         | 47/1500 [00:01<01:06, 21.72it/s]
+  3%|▎         | 50/1500 [00:02<01:13, 19.71it/s]
+  4%|▎         | 53/1500 [00:02<01:16, 18.92it/s]
+  4%|▎         | 55/1500 [00:02<01:17, 18.68it/s]
+  4%|▍         | 57/1500 [00:02<01:18, 18.45it/s]
+  4%|▍         | 59/1500 [00:02<01:18, 18.28it/s]
+  4%|▍         | 61/1500 [00:02<01:32, 15.63it/s]
+  4%|▍         | 63/1500 [00:03<01:40, 14.30it/s]
+  4%|▍         | 65/1500 [00:03<01:44, 13.77it/s]
+  4%|▍         | 67/1500 [00:03<01:47, 13.38it/s]
+  5%|▍         | 69/1500 [00:03<01:49, 13.04it/s]
+  5%|▍         | 71/1500 [00:03<01:53, 12.57it/s]
+  5%|▍         | 73/1500 [00:03<01:56, 12.21it/s]
+  5%|▌         | 75/1500 [00:04<01:57, 12.12it/s]
+  5%|▌         | 77/1500 [00:04<01:57, 12.08it/s]
+  5%|▌         | 79/1500 [00:04<02:02, 11.64it/s]
+  5%|▌         | 81/1500 [00:04<01:59, 11.89it/s]
+  6%|▌         | 83/1500 [00:04<01:56, 12.12it/s]
+  6%|▌         | 85/1500 [00:04<01:56, 12.16it/s]
+  6%|▌         | 87/1500 [00:05<01:55, 12.19it/s]
+  6%|▌         | 89/1500 [00:05<01:58, 11.93it/s]
+  6%|▌         | 91/1500 [00:05<02:00, 11.72it/s]
+  6%|▌         | 93/1500 [00:05<02:02, 11.48it/s]
+  6%|▋         | 95/1500 [00:05<02:00, 11.64it/s]
+  6%|▋         | 97/1500 [00:05<02:03, 11.40it/s]
+  7%|▋         | 99/1500 [00:06<01:59, 11.77it/s]
+  7%|▋         | 101/1500 [00:06<01:59, 11.71it/s]
+  7%|▋         | 103/1500 [00:06<01:59, 11.66it/s]
+  7%|▋         | 105/1500 [00:06<01:59, 11.65it/s]
+  7%|▋         | 107/1500 [00:06<02:00, 11.58it/s]
+  7%|▋         | 109/1500 [00:06<02:00, 11.51it/s]
+  7%|▋         | 111/1500 [00:07<01:59, 11.60it/s]
+  8%|▊         | 113/1500 [00:07<02:15, 10.20it/s]
+  8%|▊         | 115/1500 [00:07<02:10, 10.63it/s]
+  8%|▊         | 117/1500 [00:07<02:06, 10.91it/s]
+  8%|▊         | 119/1500 [00:07<02:04, 11.06it/s]
+  8%|▊         | 121/1500 [00:08<02:06, 10.89it/s]
+  8%|▊         | 123/1500 [00:08<02:05, 10.97it/s]
+  8%|▊         | 125/1500 [00:08<02:02, 11.21it/s]
+  8%|▊         | 127/1500 [00:08<02:01, 11.29it/s]
+  9%|▊         | 129/1500 [00:08<02:04, 11.05it/s]
+  9%|▊         | 131/1500 [00:09<02:39,  8.56it/s]
+  9%|▊         | 131/1500 [00:09<01:36, 14.19it/s]
+
+  0%|          | 0/1500 [00:00<?, ?it/s]
+  0%|          | 1/1500 [00:07<3:19:46,  8.00s/it]
+  0%|          | 2/1500 [00:08<1:23:50,  3.36s/it]
+  0%|          | 5/1500 [00:08<24:25,  1.02it/s]  
+  1%|          | 8/1500 [00:08<12:30,  1.99it/s]
+  1%|          | 11/1500 [00:08<07:41,  3.23it/s]
+  1%|          | 14/1500 [00:08<05:07,  4.84it/s]
+  1%|          | 17/1500 [00:08<03:37,  6.81it/s]
+  1%|▏         | 20/1500 [00:08<02:41,  9.14it/s]
+  2%|▏         | 23/1500 [00:08<02:06, 11.66it/s]
+  2%|▏         | 26/1500 [00:08<01:42, 14.32it/s]
+  2%|▏         | 29/1500 [00:09<01:27, 16.75it/s]
+  2%|▏         | 32/1500 [00:09<01:21, 17.99it/s]
+  2%|▏         | 35/1500 [00:09<01:14, 19.77it/s]
+  3%|▎         | 38/1500 [00:09<01:11, 20.48it/s]
+  3%|▎         | 41/1500 [00:09<01:07, 21.57it/s]
+  3%|▎         | 44/1500 [00:09<01:07, 21.72it/s]
+  3%|▎         | 47/1500 [00:09<01:10, 20.56it/s]
+  3%|▎         | 50/1500 [00:10<01:13, 19.81it/s]
+  4%|▎         | 53/1500 [00:10<01:11, 20.23it/s]
+  4%|▎         | 56/1500 [00:10<01:13, 19.62it/s]
+  4%|▍         | 59/1500 [00:10<01:13, 19.68it/s]
+  4%|▍         | 62/1500 [00:10<01:14, 19.30it/s]
+  4%|▍         | 64/1500 [00:10<01:16, 18.85it/s]
+  4%|▍         | 66/1500 [00:10<01:15, 18.89it/s]
+  5%|▍         | 68/1500 [00:11<01:16, 18.68it/s]
+  5%|▍         | 70/1500 [00:11<01:17, 18.41it/s]
+  5%|▍         | 72/1500 [00:11<01:20, 17.66it/s]
+  5%|▍         | 74/1500 [00:11<01:19, 17.85it/s]
+  5%|▌         | 76/1500 [00:11<01:19, 18.00it/s]
+  5%|▌         | 78/1500 [00:11<01:28, 16.15it/s]
+  5%|▌         | 80/1500 [00:11<01:28, 15.99it/s]
+  5%|▌         | 82/1500 [00:11<01:26, 16.39it/s]
+  6%|▌         | 84/1500 [00:12<01:34, 15.05it/s]
+  6%|▌         | 86/1500 [00:12<01:35, 14.82it/s]
+  6%|▌         | 88/1500 [00:12<02:17, 10.24it/s]
+  6%|▌         | 90/1500 [00:14<09:47,  2.40it/s]
+  6%|▌         | 91/1500 [00:15<08:53,  2.64it/s]
+  6%|▌         | 93/1500 [00:15<06:53,  3.40it/s]
+  6%|▋         | 94/1500 [00:15<06:13,  3.77it/s]
+  6%|▋         | 96/1500 [00:15<04:46,  4.91it/s]
+  6%|▋         | 97/1500 [00:15<04:31,  5.16it/s]
+  7%|▋         | 99/1500 [00:15<03:32,  6.60it/s]
+  7%|▋         | 99/1500 [00:16<03:49,  6.11it/s]
+Traceback (most recent call last):
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/TTS_infer_pack/TTS.py", line 1779, in run_pipeline_serial
+    pred_semantic_list, idx_list = self.t2s_model.model.infer_panel(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 979, in infer_panel
+    return next(self.infer_panel_naive(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 894, in infer_panel_naive
+    xy_dec, k_cache, v_cache = self.t2s_transformer.decode_next_token(xy_pos, k_cache, v_cache)
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 254, in decode_next_token
+    x, k_cache[i], v_cache[i] = self.blocks[i].decode_next_token(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 198, in decode_next_token
+    attn = F.scaled_dot_product_attention(q, k, v, (~attn_mask) if attn_mask is not None else None)
+RuntimeError: MPS backend out of memory (MPS allocated: 18.13 GB, other allocations: 4.39 MB, max allowed: 18.13 GB). Tried to allocate 256 bytes on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
+Traceback (most recent call last):
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/local_inference.py", line 123, in main
+    sr, audio_data, subtitle_info = next(generator)
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/TTS_infer_pack/TTS.py", line 1928, in run_pipeline_serial
+    raise e
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/TTS_infer_pack/TTS.py", line 1779, in run_pipeline_serial
+    pred_semantic_list, idx_list = self.t2s_model.model.infer_panel(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 979, in infer_panel
+    return next(self.infer_panel_naive(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 894, in infer_panel_naive
+    xy_dec, k_cache, v_cache = self.t2s_transformer.decode_next_token(xy_pos, k_cache, v_cache)
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 254, in decode_next_token
+    x, k_cache[i], v_cache[i] = self.blocks[i].decode_next_token(
+  File "/Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_SoVITS/AR/models/t2s_model.py", line 198, in decode_next_token
+    attn = F.scaled_dot_product_attention(q, k, v, (~attn_mask) if attn_mask is not None else None)
+RuntimeError: MPS backend out of memory (MPS allocated: 18.13 GB, other allocations: 4.39 MB, max allowed: 18.13 GB). Tried to allocate 256 bytes on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
+
+STDOUT: DEBUG_MEM: Startup - RSS Memory: 0.61 GB
+Loading models on mps...
+DEBUG: _init_models called. Lazy: True
+Loading BERT weights from GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
+Loading CNHuBERT weights from GPT_SoVITS/pretrained_models/chinese-hubert-base
+Lazy load mode enabled: Skipping T2S and VITS model loading.
+DEBUG: _init_models called. Lazy: True
+Loading BERT weights from GPT_SoVITS/pretrained_models/chinese-roberta-wwm-ext-large
+Loading CNHuBERT weights from GPT_SoVITS/pretrained_models/chinese-hubert-base
+Lazy load mode enabled: Skipping T2S and VITS model loading.
+TTS Engine initialized successfully.
+DEBUG_MEM: After TTS Init - RSS Memory: 2.62 GB
+Generating audio to output_subprocess.wav...
+DEBUG_MEM: Before Inference - RSS Memory: 2.62 GB
+Running in Low Memory Mode (Serial Execution)...
+Loading VITS model...
+Loading VITS weights from /Users/lichengdou/PycharmProjects/pythonProject/tts/SoVITS_weights_v2Pro/my_voice_v2_e8_s600.pth. _IncompatibleKeys(missing_keys=['enc_q.pre.weight', 'enc_q.pre.bias', 'enc_q.enc.in_layers.0.bias', 'enc_q.enc.in_layers.0.weight_g', 'enc_q.enc.in_layers.0.weight_v', 'enc_q.enc.in_layers.1.bias', 'enc_q.enc.in_layers.1.weight_g', 'enc_q.enc.in_layers.1.weight_v', 'enc_q.enc.in_layers.2.bias', 'enc_q.enc.in_layers.2.weight_g', 'enc_q.enc.in_layers.2.weight_v', 'enc_q.enc.in_layers.3.bias', 'enc_q.enc.in_layers.3.weight_g', 'enc_q.enc.in_layers.3.weight_v', 'enc_q.enc.in_layers.4.bias', 'enc_q.enc.in_layers.4.weight_g', 'enc_q.enc.in_layers.4.weight_v', 'enc_q.enc.in_layers.5.bias', 'enc_q.enc.in_layers.5.weight_g', 'enc_q.enc.in_layers.5.weight_v', 'enc_q.enc.in_layers.6.bias', 'enc_q.enc.in_layers.6.weight_g', 'enc_q.enc.in_layers.6.weight_v', 'enc_q.enc.in_layers.7.bias', 'enc_q.enc.in_layers.7.weight_g', 'enc_q.enc.in_layers.7.weight_v', 'enc_q.enc.in_layers.8.bias', 'enc_q.enc.in_layers.8.weight_g', 'enc_q.enc.in_layers.8.weight_v', 'enc_q.enc.in_layers.9.bias', 'enc_q.enc.in_layers.9.weight_g', 'enc_q.enc.in_layers.9.weight_v', 'enc_q.enc.in_layers.10.bias', 'enc_q.enc.in_layers.10.weight_g', 'enc_q.enc.in_layers.10.weight_v', 'enc_q.enc.in_layers.11.bias', 'enc_q.enc.in_layers.11.weight_g', 'enc_q.enc.in_layers.11.weight_v', 'enc_q.enc.in_layers.12.bias', 'enc_q.enc.in_layers.12.weight_g', 'enc_q.enc.in_layers.12.weight_v', 'enc_q.enc.in_layers.13.bias', 'enc_q.enc.in_layers.13.weight_g', 'enc_q.enc.in_layers.13.weight_v', 'enc_q.enc.in_layers.14.bias', 'enc_q.enc.in_layers.14.weight_g', 'enc_q.enc.in_layers.14.weight_v', 'enc_q.enc.in_layers.15.bias', 'enc_q.enc.in_layers.15.weight_g', 'enc_q.enc.in_layers.15.weight_v', 'enc_q.enc.res_skip_layers.0.bias', 'enc_q.enc.res_skip_layers.0.weight_g', 'enc_q.enc.res_skip_layers.0.weight_v', 'enc_q.enc.res_skip_layers.1.bias', 'enc_q.enc.res_skip_layers.1.weight_g', 'enc_q.enc.res_skip_layers.1.weight_v', 'enc_q.enc.res_skip_layers.2.bias', 'enc_q.enc.res_skip_layers.2.weight_g', 'enc_q.enc.res_skip_layers.2.weight_v', 'enc_q.enc.res_skip_layers.3.bias', 'enc_q.enc.res_skip_layers.3.weight_g', 'enc_q.enc.res_skip_layers.3.weight_v', 'enc_q.enc.res_skip_layers.4.bias', 'enc_q.enc.res_skip_layers.4.weight_g', 'enc_q.enc.res_skip_layers.4.weight_v', 'enc_q.enc.res_skip_layers.5.bias', 'enc_q.enc.res_skip_layers.5.weight_g', 'enc_q.enc.res_skip_layers.5.weight_v', 'enc_q.enc.res_skip_layers.6.bias', 'enc_q.enc.res_skip_layers.6.weight_g', 'enc_q.enc.res_skip_layers.6.weight_v', 'enc_q.enc.res_skip_layers.7.bias', 'enc_q.enc.res_skip_layers.7.weight_g', 'enc_q.enc.res_skip_layers.7.weight_v', 'enc_q.enc.res_skip_layers.8.bias', 'enc_q.enc.res_skip_layers.8.weight_g', 'enc_q.enc.res_skip_layers.8.weight_v', 'enc_q.enc.res_skip_layers.9.bias', 'enc_q.enc.res_skip_layers.9.weight_g', 'enc_q.enc.res_skip_layers.9.weight_v', 'enc_q.enc.res_skip_layers.10.bias', 'enc_q.enc.res_skip_layers.10.weight_g', 'enc_q.enc.res_skip_layers.10.weight_v', 'enc_q.enc.res_skip_layers.11.bias', 'enc_q.enc.res_skip_layers.11.weight_g', 'enc_q.enc.res_skip_layers.11.weight_v', 'enc_q.enc.res_skip_layers.12.bias', 'enc_q.enc.res_skip_layers.12.weight_g', 'enc_q.enc.res_skip_layers.12.weight_v', 'enc_q.enc.res_skip_layers.13.bias', 'enc_q.enc.res_skip_layers.13.weight_g', 'enc_q.enc.res_skip_layers.13.weight_v', 'enc_q.enc.res_skip_layers.14.bias', 'enc_q.enc.res_skip_layers.14.weight_g', 'enc_q.enc.res_skip_layers.14.weight_v', 'enc_q.enc.res_skip_layers.15.bias', 'enc_q.enc.res_skip_layers.15.weight_g', 'enc_q.enc.res_skip_layers.15.weight_v', 'enc_q.enc.cond_layer.bias', 'enc_q.enc.cond_layer.weight_g', 'enc_q.enc.cond_layer.weight_v', 'enc_q.proj.weight', 'enc_q.proj.bias'], unexpected_keys=[])
+Unloading VITS model...
+############ 切分文本 ############
+实际输入的目标文本:
+。“
+1. 认知革命：虚构故事带来的大规模协作（The Power of Gossip and Myth）
+在生物学上，智人的脑容量并没有比尼安德特人有压倒性优势，但智人完成了一次“软件升级”，即认知革命。赫拉利提出了一个核心模型：人类生活在“双重现实”中。一重是客观现实（如河流、狮子、岩石），另一重则是“想象的现实”。
+什么是想象的现实？国家、法律、人权、金钱，甚至有限公司。赫拉利举了一个极其精彩的例子——标致汽车（Peugeot）。如果所有的标致车都被销毁，工厂倒闭，工人离职，标致公司依然存在，因为它是一个法律上的虚构概念。这种“讲故事”的能力极其关键，因为它让陌生人之间能够产生信任。尼安德特人的协作上限是150人（邓巴数），而智人只要相信同一个神、同一种主义或同一种货币，就能让成千上万的人为了一个目标协作。这就是智人征服世界的终极武器：我们通过虚构故事，实现了跨越血缘的大规模协作。这不由得让我们联想到《自私的基因》中提到的模因（Meme）理论，人类文明的进步本质上是文化基因的指数级复制。
+实际输入的目标文本(切句后):
+['“1. 认知革命：虚构故事带来的大规模协作（The Power of Gossip and Myth）。', '在生物学上，智人的脑容量并没有比尼安德特人有压倒性优势，但智人完成了一次“软件升级”，即认知革命。', '赫拉利提出了一个核心模型：人类生活在“双重现实”中。', '一重是客观现实（如河流、狮子、岩石），另一重则是“想象的现实”。', '什么是想象的现实？', '国家、法律、人权、金钱，甚至有限公司。', '赫拉利举了一个极其精彩的例子——标致汽车（Peugeot）。', '如果所有的标致车都被销毁，工厂倒闭，工人离职，标致公司依然存在，因为它是一个法律上的虚构概念。', '这种“讲故事”的能力极其关键，因为它让陌生人之间能够产生信任。', '尼安德特人的协作上限是150人（邓巴数），而智人只要相信同一个神、同一种主义或同一种货币，就能让成千上万的人为了一个目标协作。', '这就是智人征服世界的终极武器：我们通过虚构故事，实现了跨越血缘的大规模协作。', '这不由得让我们联想到《自私的基因》中提到的模因（Meme）理论，人类文明的进步本质上是文化基因的指数级复制。']
+############ 提取文本Bert特征 ############
+Loading T2S model...
+Loading Text2Semantic weights from /Users/lichengdou/PycharmProjects/pythonProject/tts/GPT_weights_v2Pro/my_voice_v2-e15.ckpt
+############ 开始T2S推理 (串行模式) ############
+Inference failed: MPS backend out of memory (MPS allocated: 18.13 GB, other allocations: 4.39 MB, max allowed: 18.13 GB). Tried to allocate 256 bytes on shared pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).
+Releasing memory...
+Releasing TTS model memory...
+

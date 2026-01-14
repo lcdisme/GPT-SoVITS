@@ -529,11 +529,52 @@ class TTS:
     def _init_models(
         self,
     ):
-        self.init_t2s_weights(self.configs.t2s_weights_path)
-        self.init_vits_weights(self.configs.vits_weights_path)
         self.init_bert_weights(self.configs.bert_base_path)
         self.init_cnhuhbert_weights(self.configs.cnhuhbert_base_path)
+        
+        # In lazy_load mode, skip T2S and VITS loading initially
+        if self.configs.configs.get("lazy_load", False):
+            print("Lazy load mode enabled: Skipping T2S and VITS model loading.")
+            return
+
+        self.init_t2s_weights(self.configs.t2s_weights_path)
+        self.init_vits_weights(self.configs.vits_weights_path)
         # self.enable_half_precision(self.configs.is_half)
+
+    def load_t2s(self):
+        if self.t2s_model is None:
+            print("Loading T2S model...")
+            self.init_t2s_weights(self.configs.t2s_weights_path)
+
+    def unload_t2s(self):
+        if self.t2s_model is not None:
+            print("Unloading T2S model...")
+            del self.t2s_model
+            self.t2s_model = None
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            gc.collect()
+
+    def load_vits(self):
+        if self.vits_model is None:
+            print("Loading VITS model...")
+            self.init_vits_weights(self.configs.vits_weights_path)
+
+    def unload_vits(self):
+        if self.vits_model is not None:
+            print("Unloading VITS model...")
+            del self.vits_model
+            self.vits_model = None
+            if hasattr(self, "sv_model") and self.sv_model is not None:
+                del self.sv_model
+                self.sv_model = None
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            gc.collect()
 
     def init_cnhuhbert_weights(self, base_path: str):
         print(f"Loading CNHuBERT weights from {base_path}")
@@ -1636,6 +1677,279 @@ class TTS:
                 torch.mps.empty_cache()
         except:
             pass
+
+    def run_pipeline_serial(self, inputs):
+        """
+        Serial execution pipeline for low memory usage.
+        1. Load T2S -> Infer semantic tokens -> Unload T2S.
+        2. Load VITS -> Infer audio -> Unload VITS.
+        Supports subtitle generation.
+        """
+        try:
+            # 1. Setup & Preprocessing
+            text = inputs.get("text", "")
+            text_lang = inputs.get("text_lang", "")
+            ref_audio_path = inputs.get("ref_audio_path", "")
+            prompt_text = inputs.get("prompt_text", "")
+            prompt_lang = inputs.get("prompt_lang", "")
+            top_k = inputs.get("top_k", 5)
+            top_p = inputs.get("top_p", 1)
+            temperature = inputs.get("temperature", 1)
+            text_split_method = inputs.get("text_split_method", "cut5")
+            batch_size = inputs.get("batch_size", 1)
+            batch_threshold = inputs.get("batch_threshold", 0.75)
+            split_bucket = inputs.get("split_bucket", True)
+            speed_factor = inputs.get("speed_factor", 1.0)
+            fragment_interval = inputs.get("fragment_interval", 0.3)
+            seed = inputs.get("seed", -1)
+            repetition_penalty = inputs.get("repetition_penalty", 1.35)
+            parallel_infer = inputs.get("parallel_infer", True)
+            return_subtitle_info = inputs.get("return_subtitle_info", False)
+
+            if seed != -1:
+                set_seed(seed)
+
+            # Prepare Prompt Cache (Must be done BEFORE to_batch)
+            no_prompt_text = False
+            if prompt_text in [None, ""]: no_prompt_text = True
+            
+            if (ref_audio_path is not None) and (ref_audio_path != self.prompt_cache["ref_audio_path"]):
+                 self.load_vits()
+                 self.set_ref_audio(ref_audio_path)
+                 self.unload_vits()
+                 
+            if not no_prompt_text:
+                if self.prompt_cache["prompt_text"] != prompt_text:
+                     # Re-extract prompts
+                     phones, bert_features, norm_text = self.text_preprocessor.segment_and_extract_feature_for_text(
+                        prompt_text, prompt_lang, self.configs.version
+                     )
+                     self.prompt_cache["prompt_text"] = prompt_text
+                     self.prompt_cache["prompt_lang"] = prompt_lang
+                     self.prompt_cache["phones"] = phones
+                     self.prompt_cache["bert_features"] = bert_features
+                     self.prompt_cache["norm_text"] = norm_text
+
+            # Preprocess Text
+            data = self.text_preprocessor.preprocess(text, text_lang, text_split_method, self.configs.version)
+            if len(data) == 0:
+                yield 16000, np.zeros(int(16000), dtype=np.int16)
+                return
+
+            original_data = data  # Preserve for subtitles
+            data, batch_index_list = self.to_batch(
+                data,
+                prompt_data=self.prompt_cache if not no_prompt_text else None,
+                batch_size=batch_size,
+                threshold=batch_threshold,
+                split_bucket=split_bucket,
+                device=self.configs.device,
+                precision=self.precision,
+            )
+
+            # --- Phase 1: T2S Inference ---
+            self.load_t2s()
+            
+            intermediate_results = []
+            output_sr = 32000 # Will be updated later
+            
+            print(f"############ {i18n('开始T2S推理 (串行模式)')} ############")
+            for item in data:
+                batch_phones = item["phones"]
+                all_phoneme_ids = item["all_phones"]
+                all_phoneme_lens = item["all_phones_len"]
+                all_bert_features = item["all_bert_features"]
+                max_len = item["max_len"]
+                
+                if no_prompt_text:
+                    prompt = None
+                else:
+                    prompt = self.prompt_cache["prompt_semantic"].expand(len(all_phoneme_ids), -1).to(self.configs.device)
+
+                # Convert lists to Tensors for T2S inference (Stacking works for batch_size=1)
+                all_phoneme_ids_tensor = all_phoneme_ids
+                if isinstance(all_phoneme_ids, list):
+                    all_phoneme_ids_tensor = torch.stack(all_phoneme_ids)
+                
+                all_bert_features_tensor = all_bert_features
+                if isinstance(all_bert_features, list):
+                    all_bert_features_tensor = torch.stack(all_bert_features)
+
+                with torch.no_grad():
+                    pred_semantic_list, idx_list = self.t2s_model.model.infer_panel(
+                        all_phoneme_ids_tensor,
+                        all_phoneme_lens,
+                        prompt,
+                        all_bert_features_tensor,
+                        top_k=top_k,
+                        top_p=top_p,
+                        temperature=temperature,
+                        early_stop_num=self.configs.hz * self.configs.max_sec,
+                        max_len=max_len,
+                        repetition_penalty=repetition_penalty,
+                    )
+                
+                # Store what we need for VITS (Detach and move to CPU to save GPU memory)
+                # pred_semantic_list items are tensors
+                pred_semantic_list = [item.detach().cpu() for item in pred_semantic_list]
+                if isinstance(idx_list, torch.Tensor):
+                    idx_list = idx_list.detach().cpu()
+                
+                intermediate_results.append({
+                    "pred_semantic_list": pred_semantic_list,
+                    "idx_list": idx_list,
+                    "batch_phones": batch_phones, # This is usually on CPU or should be
+                    "item": item
+                })
+            
+            print(f"############ {i18n('释放T2S模型')} ############")
+            self.unload_t2s()
+            
+            # --- Phase 2: VITS Inference ---
+            self.load_vits()
+            if self.is_v2pro:
+                 # Ensure sv_model logic if needed? 
+                 # sv_model is loaded viainit_sv_model in init_vits_weights usually?
+                 pass
+
+            # Prepare refer audio spec once
+            refer_audio_spec = []
+            sv_emb = [] if self.is_v2pro else None
+            for spec, audio_tensor in self.prompt_cache["refer_spec"]:
+                spec = spec.to(dtype=self.precision, device=self.configs.device)
+                refer_audio_spec.append(spec)
+                if self.is_v2pro:
+                    # sv_model needs to be active? Yes, init_vits_weights calls init_sv_model()
+                    sv_emb.append(self.sv_model.compute_embedding3(audio_tensor))
+
+            audio_acc = []
+            output_sr = self.configs.sampling_rate if not self.configs.use_vocoder else self.vocoder_configs["sr"]
+
+            print(f"############ {i18n('开始VITS推理 (串行模式)')} ############")
+            for res in tqdm(intermediate_results):
+                pred_semantic_list = res["pred_semantic_list"]
+                idx_list = res["idx_list"]
+                batch_phones = res["batch_phones"]
+                
+                # VITS Inference logic (Method 2: Parallel decode usually preferred for speed even in serial mode?)
+                # Actually usage in run code uses method 1 or 2 based on speed_factor.
+                # Let's stick to method 2 (Standard Parallel) logic if speed=1.0
+                
+                batch_audio_fragment = []
+                
+                if isinstance(idx_list, int):
+                    idx_list = [idx_list]
+                if isinstance(pred_semantic_list, torch.Tensor):
+                    pred_semantic_list = [pred_semantic_list]
+                
+                if not self.configs.use_vocoder:
+                     if speed_factor == 1.0:
+                         pred_semantic_list = [item[-idx:] for item, idx in zip(pred_semantic_list, idx_list)]
+                         upsample_rate = math.prod(self.vits_model.upsample_rates)
+                         audio_frag_idx = [
+                             pred_semantic_list[i].shape[0] * 2 * upsample_rate
+                             for i in range(0, len(pred_semantic_list))
+                         ]
+                         audio_frag_end_idx = [sum(audio_frag_idx[: i + 1]) for i in range(0, len(audio_frag_idx))]
+                         
+                         all_pred_semantic = torch.cat(pred_semantic_list).to(self.configs.device)
+                         # Ensure [B, 1, T]
+                         if all_pred_semantic.dim() == 1:
+                             all_pred_semantic = all_pred_semantic.unsqueeze(0).unsqueeze(0)
+                         elif all_pred_semantic.dim() == 2:
+                             all_pred_semantic = all_pred_semantic.unsqueeze(1)
+                         
+                         _batch_phones = torch.cat(batch_phones).unsqueeze(0).to(self.configs.device)
+
+                         with torch.no_grad():
+                             _batch_audio_fragment = self.vits_model.decode(
+                                     all_pred_semantic, _batch_phones, refer_audio_spec, speed=speed_factor, sv_emb=sv_emb
+                                 ).detach()[0, 0, :]
+
+                         audio_frag_end_idx.insert(0, 0)
+                         batch_audio_fragment = [
+                             _batch_audio_fragment[audio_frag_end_idx[i - 1] : audio_frag_end_idx[i]]
+                             for i in range(1, len(audio_frag_end_idx))
+                         ]
+                     else:
+                         # Speed factor != 1.0 (Serial logic from run)
+                         for i, idx in enumerate(idx_list):
+                             phones = batch_phones[i].unsqueeze(0).to(self.configs.device)
+                             # Remove double unsqueeze, input is [1, T]
+                             _pred_semantic = pred_semantic_list[i][-idx:]
+                             if _pred_semantic.dim() == 1:
+                                 _pred_semantic = _pred_semantic.unsqueeze(0)
+                             
+                             # If still 2D [1, T], decode expects [B, T]. OK.
+                             # But check if decode expects [1, 1, T] (3D)??
+                             # Earlier error said Input [1, 1, 274, 768] (4D) was wrong.
+                             # So 3D embedding [1, 274, 768] is demanded.
+                             # Which means 2D input [1, 274] is correct.
+                             
+                             # Ensure inputs are on device before inference
+                             _pred_semantic = _pred_semantic.to(self.configs.device)
+                             
+                             # Ensure [1, 1, T]
+                             if _pred_semantic.dim() == 1:
+                                 _pred_semantic = _pred_semantic.unsqueeze(0).unsqueeze(0)
+                             elif _pred_semantic.dim() == 2:
+                                 _pred_semantic = _pred_semantic.unsqueeze(1)
+                             
+                             with torch.no_grad():
+                                 batch_audio_fragment.append(self.vits_model.decode(
+                                     _pred_semantic, phones, refer_audio_spec, speed=speed_factor, sv_emb=sv_emb
+                                 ).detach()[0, 0, :])
+                             
+                             # Aggressive memory clearing during loop
+                             self.empty_cache()
+                
+                if split_bucket: # Recovery order
+                     # batch_index_list used later in postprocess?
+                     # audio_postprocess handles reordering IF we pass audio list corresponding to 'audio' list.
+                     # Here 'audio_acc' accumulates 'batch_audio_fragment's.
+                     audio_acc.append(batch_audio_fragment) # Append list of fragments
+                else:
+                     audio_acc.append(batch_audio_fragment)
+
+            print(f"############ {i18n('释放VITS模型')} ############")
+            self.unload_vits()
+            
+            # Post-Process & Yield
+            if return_subtitle_info:
+                post_process_result = self.audio_postprocess(
+                    audio_acc,
+                    output_sr,
+                    batch_index_list,
+                    speed_factor,
+                    split_bucket,
+                    fragment_interval,
+                    False, # Super sampling
+                    return_durations=True
+                )
+                sr, final_audio, durations = post_process_result
+                
+                subtitle_info = []
+                current_time = 0.0
+                for i, duration_sec in enumerate(durations):
+                    start_time = current_time
+                    end_time = current_time + duration_sec
+                    text = original_data[i].get("text", "") if original_data else ""
+                    subtitle_info.append({
+                        "start_time": start_time,
+                        "end_time": end_time,
+                        "text": text
+                    })
+                    current_time = end_time
+                yield sr, final_audio, subtitle_info
+            else:
+                yield self.audio_postprocess(audio_acc, output_sr, batch_index_list, speed_factor, split_bucket, fragment_interval, False)
+
+        except Exception as e:
+            traceback.print_exc()
+            self.empty_cache()
+            raise e
+        finally:
+            self.empty_cache()
 
     def audio_postprocess(
         self,
